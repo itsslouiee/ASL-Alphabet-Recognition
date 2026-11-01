@@ -1,2 +1,29 @@
-#dataset
-/data
+# Dataset files
+/data/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter / notebooks
+.ipynb_checkpoints/
+
+# Model and training artifacts
+*.h5
+*.keras
+*.pt
+*.pth
+*.onnx
+checkpoints/
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
