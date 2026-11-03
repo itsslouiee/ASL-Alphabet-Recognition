@@ -1,28 +1,31 @@
 """
-ASL Alphabet data loading.
+ASL Alphabet data loading with Background-Invariance Augmentation.
 Subset-based, 80/20 stratified split, 64x64 normalization.
 """
 from pathlib import Path
 import random
 from torch.utils.data import DataLoader, Subset
-from torchvision import datasets, transforms
+from torchvision import datasets, transforms 
+#torchvision.transforms is a  toolbox in PyTorch that does basic image processing.
 
 # ---- Config ----
-# Folder that directly contains the class subfolders (A, B, ..., del, nothing, space).
-# Relative path: run Python from the folder that contains `data/`.
+# The "settings" for our data pipeline.
 DATA_ROOT = Path("data/asl_alphabet_train")
-IMG_SIZE   = 64
-BATCH_SIZE = 64
-MAX_PER_CLASS = 200   # subset per class -> ~5,800 images total
-SEED = 42
+IMG_SIZE   = 64     #forcing all images to this size to save memory
+BATCH_SIZE = 64     #looks at 64 images at a time
+MAX_PER_CLASS = 200   # subset per letter -> ~5,800 images total
+SEED = 42 #to be random the same way every time
 
 def build_transforms():
     train_tf = transforms.Compose([
-        transforms.Resize((IMG_SIZE, IMG_SIZE)),
-        transforms.RandomHorizontalFlip(),      # light aug; safe for ASL? see note below
+        transforms.Resize((IMG_SIZE + 10, IMG_SIZE + 10)), 
+        transforms.RandomCrop(IMG_SIZE),                   
+        transforms.ColorJitter(brightness=0.5, contrast=0.5, saturation=0.5), 
+        transforms.RandomHorizontalFlip(),                 
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]),
     ])
+    #No cropping, no color changes.
     val_tf = transforms.Compose([
         transforms.Resize((IMG_SIZE, IMG_SIZE)),
         transforms.ToTensor(),
@@ -30,8 +33,9 @@ def build_transforms():
     ])
     return train_tf, val_tf
 
+#This function guarantees exactly 200 images of every letter
+#and splits them 80% train / 20% val.
 def _stratified_subset_indices(targets, max_per_class, val_frac, seed):
-    """For each class, take up to max_per_class indices, split 80/20."""
     rng = random.Random(seed)
     by_class = {}
     for idx, y in enumerate(targets):
@@ -50,9 +54,8 @@ def get_dataloaders(data_root=DATA_ROOT, val_frac=0.2, batch_size=BATCH_SIZE,
                     max_per_class=MAX_PER_CLASS, num_workers=0):
     train_tf, val_tf = build_transforms()
 
-    # Two ImageFolder instances sharing the same files, different transforms.
-    # Subset indices are computed from the *clean* (val) instance targets
-    # so both train/val see the exact same split.
+# ImageFolder automatically reads your folders. 
+# If it sees a folder named "A", it assigns it the number 0. "B" becomes 1, etc.    
     base_val   = datasets.ImageFolder(data_root, transform=val_tf)
     base_train = datasets.ImageFolder(data_root, transform=train_tf)
 
