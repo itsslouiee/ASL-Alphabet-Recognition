@@ -1,35 +1,20 @@
-# Dataset files
+# Raw datasets 
 MendeleyASL-HG_dataset/
 grassknoted_dataset/
 SignAlphaSet_dataset/
+
+# Built dataset and crops 
 dataset/
 dataset_crops/
 data/
 
+# Scratch check pictures (curated ones go in docs/figures/)
+checks/
 
-# Python bytecode and caches
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Jupyter / notebooks
-.ipynb_checkpoints/
-
-# Model and training artifacts
-*.h5
-*.keras
-*.pt
+# Model weights
 *.pth
-*.onnx
-checkpoints/
-logs/
 
-# OS files
-.DS_Store
-Thumbs.db
+# Python
+__pycache__/
+*.pyc
+.venv/
