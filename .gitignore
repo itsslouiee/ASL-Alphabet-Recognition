@@ -1,5 +1,11 @@
 # Dataset files
-/data/
+MendeleyASL-HG_dataset/
+grassknoted_dataset/
+SignAlphaSet_dataset/
+dataset/
+dataset_crops/
+data/
+
 
 # Python bytecode and caches
 __pycache__/
