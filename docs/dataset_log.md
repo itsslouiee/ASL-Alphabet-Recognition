@@ -49,12 +49,13 @@ I want this model to work with different people and backgrounds, not just with m
 
 ## 4. My Data (Custom Webcam Recordings)
 
-- **Date Added:** Currently being collected using `capture.py`.
+- **Date Added:** 10-11 Nov 2026.
 - **Link:** Private
 - **Citation:** Hadji, Louisa (2026). *Custom ASL Webcam Recordings*.
-- **Participant ID:** P13 (same signer across all recording conditions).
-- **Training session(s):** 200 images per class (24 letters + `NO_SIGN`), with 50 images per class for each of 4 conditions (bright-light and low-light conditions). Hand position and distance from the webcam are varied.
-- **Holdout session (test only):** a fifth session recorded in a different room, lighting and distance from the four training conditions. 25–50 images per letter, plus `NO_SIGN`. Recorded separately (`capture.py --setup holdout`) and **never used for training or tuning**. Logged as `P13-holdout` to make clear it measures *unseen conditions with a seen signer*, not unseen signers.
+- **Participant ID:** P13
+- **Training sessions (P13):** `bright-grey` session (one condition: bright light, grey background), 50 images per class for the 24 letters + `NO_SIGN`. Hand position and distance from the webcam are varied. Photos are full webcam frames, saved un-mirrored.
+- **Extra `NO_SIGN` (training):** `closet` (41 images) and `pink` (19 images). Blurry images were removed by hand, so these counts are below 50.
+- **`NO_SIGN` validation:** `bib` session ([n] images), recorded in a different spot from the training sessions and logged as `P13-val`.
 
 
 ## Split Plan (per letter, 24 letters)
