@@ -5,16 +5,15 @@ import torch.optim as optim
 from tqdm import tqdm
 
 from data_loader import get_dataloaders
-from model import (build_mobilenet, freeze_backbone,
-                   unfreeze_last_blocks, count_parameters)
+from model import build_mobilenet, freeze_backbone, unfreeze_last_blocks, count_parameters
 
-# --- CONFIGURATION ---
-PRETRAINED = True        # start from ImageNet weights (downloads them the first time)
-
-HEAD_EPOCHS = 3          # Stage 1: only the new final layer learns
+# ---- Configuration ----
+SEED = 42
+PRETRAINED = True
+HEAD_EPOCHS = 3
 HEAD_LR = 1e-3
-FINETUNE_EPOCHS = 7      # Stage 2: last blocks of MobileNet adapt too
-FINETUNE_LR = 1e-4       # much smaller steps so we don't wreck the pretrained knowledge
+FINETUNE_EPOCHS = 7
+FINETUNE_LR = 1e-4
 UNFREEZE_BLOCKS = 6
 WEIGHT_DECAY = 1e-4
 SAVE_PATH = "mobilenet_asl.pth"
@@ -22,16 +21,16 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 def keep_frozen_bn_in_eval(model):
-    """Frozen layers should not change at all. BatchNorm layers quietly update their running
-    statistics in train mode even when frozen, so we put those in eval mode."""
+    """Prevent frozen BatchNorm layers from updating their statistics."""
     for m in model.modules():
-        if isinstance(m, nn.BatchNorm2d) and not any(p.requires_grad for p in m.parameters()):
-            m.eval()
+        if isinstance(m, nn.BatchNorm2d):
+            if not any(p.requires_grad for p in m.parameters()):
+                m.eval()
 
 
 def run_epoch(model, loader, criterion, optimizer=None, desc=None):
-    """One pass over the data. If an optimizer is given we train, otherwise we only validate."""
     training = optimizer is not None
+
     if training:
         model.train()
         keep_frozen_bn_in_eval(model)
@@ -41,16 +40,17 @@ def run_epoch(model, loader, criterion, optimizer=None, desc=None):
     total_loss, correct, total = 0.0, 0, 0
     iterator = tqdm(loader, desc=desc) if desc else loader
 
-    with torch.set_grad_enabled(training):       # no gradients needed when validating
+    with torch.set_grad_enabled(training):
         for images, labels in iterator:
             images, labels = images.to(DEVICE), labels.to(DEVICE)
-            outputs = model(images)                    # guess the answers (forward pass)
-            loss = criterion(outputs, labels)          # how wrong was it
+
+            outputs = model(images)
+            loss = criterion(outputs, labels)
 
             if training:
-                optimizer.zero_grad()                  # clear old mistakes
-                loss.backward()                        # backpropagate
-                optimizer.step()                       # update the weights
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
 
             total_loss += loss.item()
             correct += (outputs.argmax(dim=1) == labels).sum().item()
@@ -59,62 +59,84 @@ def run_epoch(model, loader, criterion, optimizer=None, desc=None):
     return total_loss / len(loader), 100 * correct / total
 
 
-def run_stage(stage_name, model, train_loader, val_loader, criterion, epochs, lr, best_val_acc):
-    # Only give the optimizer the weights that are allowed to change.
+def run_stage(stage_name, model, train_loader, val_loader, criterion,
+              epochs, lr, best_val_acc):
+    # Only optimize parameters that are allowed to learn.
     params = [p for p in model.parameters() if p.requires_grad]
     optimizer = optim.AdamW(params, lr=lr, weight_decay=WEIGHT_DECAY)
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
-    print(f"\n=== {stage_name}: {count_parameters(model, trainable_only=True):,} "
+    print(f"\n=== {stage_name}: {count_parameters(model, True):,} "
           f"trainable parameters, lr={lr} ===")
 
     for epoch in range(epochs):
         start = time.time()
-        train_loss, train_acc = run_epoch(model, train_loader, criterion, optimizer,
-                                          desc=f"{stage_name} {epoch+1}/{epochs}")
+
+        train_loss, train_acc = run_epoch(
+            model, train_loader, criterion, optimizer,
+            desc=f"{stage_name} {epoch + 1}/{epochs}"
+        )
+
         val_loss, val_acc = run_epoch(model, val_loader, criterion)
         scheduler.step()
 
-        print(f"\nEpoch {epoch+1}/{epochs} ({time.time() - start:.0f}s)")
+        print(f"\nEpoch {epoch + 1}/{epochs} ({time.time() - start:.0f}s)")
         print(f"Train Loss: {train_loss:.4f} | Train Acc: {train_acc:.2f}%")
-        print(f"Val Loss:   {val_loss:.4f} | Val Acc:   {val_acc:.2f}%  (unseen volunteers)")
+        print(f"Val Loss:   {val_loss:.4f} | Val Acc:   {val_acc:.2f}%")
 
         if val_acc > best_val_acc:
             best_val_acc = val_acc
             torch.save(model.state_dict(), SAVE_PATH)
             print(f"New best! Saved {SAVE_PATH} (val acc {best_val_acc:.2f}%)")
-        print()
 
     return best_val_acc
 
 
 def train():
-    print(f"Loading data and moving to {DEVICE}...")
-    train_loader, val_loader, classes = get_dataloaders()
+    torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
 
-    model = build_mobilenet(num_classes=len(classes), pretrained=PRETRAINED).to(DEVICE)
-    print(f"MobileNetV2 has {count_parameters(model):,} parameters in total")
+    print(f"Device: {DEVICE}")
+    print("Loading dataset...")
+
+    train_loader, val_loader, test_loader, classes = get_dataloaders()
+
+    print(f"Classes: {len(classes)}")
+    print(f"Train: {len(train_loader.dataset)} images")
+    print(f"Validation: {len(val_loader.dataset)} images")
+    print(f"Test: {len(test_loader.dataset)} images")
+
+    model = build_mobilenet(
+        num_classes=len(classes),
+        pretrained=PRETRAINED
+    ).to(DEVICE)
+
+    print(f"Total parameters: {count_parameters(model):,}")
 
     criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
-
-    total_start = time.time()
     best_val_acc = 0.0
+    total_start = time.time()
 
-    # Stage 1: backbone frozen, only the new head learns.
+    # Stage 1: train only the classifier.
     freeze_backbone(model)
-    best_val_acc = run_stage("Stage 1 (head only)", model, train_loader, val_loader,
-                             criterion, HEAD_EPOCHS, HEAD_LR, best_val_acc)
+    best_val_acc = run_stage(
+        "Stage 1: Head training", model, train_loader, val_loader,
+        criterion, HEAD_EPOCHS, HEAD_LR, best_val_acc
+    )
 
-    # Stage 2: unfreeze the last blocks and fine-tune gently.
+    # Stage 2: fine-tune the last backbone blocks.
     unfreeze_last_blocks(model, UNFREEZE_BLOCKS)
-    best_val_acc = run_stage("Stage 2 (fine-tune)", model, train_loader, val_loader,
-                             criterion, FINETUNE_EPOCHS, FINETUNE_LR, best_val_acc)
+    best_val_acc = run_stage(
+        "Stage 2: Fine-tuning", model, train_loader, val_loader,
+        criterion, FINETUNE_EPOCHS, FINETUNE_LR, best_val_acc
+    )
 
     minutes = (time.time() - total_start) / 60
-    print(f"Training complete in {minutes:.1f} min! Best val acc: {best_val_acc:.2f}% "
-          f"(saved as {SAVE_PATH})")
-    print("Val accuracy is measured on volunteers the model never saw. "
-          "Still test with python webcam.py to see how it does on YOUR hand.")
+    print(f"\nTraining complete in {minutes:.1f} minutes.")
+    print(f"Best validation accuracy: {best_val_acc:.2f}%")
+    print(f"Best model saved at: {SAVE_PATH}")
+    print("Next step: evaluate the saved model on the test set.")
 
 
 if __name__ == "__main__":
