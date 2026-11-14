@@ -2,16 +2,17 @@
 MendeleyASL-HG_dataset/
 grassknoted_dataset/
 SignAlphaSet_dataset/
+mydata/
 
 # Built dataset and crops 
 dataset/
-dataset_crops/
 data/
 
-# Scratch check pictures (curated ones go in docs/figures/)
+# Scratch check pictures 
 checks/
 
 # Model weights
+models/
 *.pth
 
 # Python
