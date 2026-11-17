@@ -1,19 +1,10 @@
 """
-Stage 1: build the unified dataset from the raw datasets.
-
-    python scripts/build_dataset.py mendeley
-    python scripts/build_dataset.py check-kaggle      # look at the 3 Kaggle blocks BEFORE sampling
-    python scripts/build_dataset.py kaggle
-    python scripts/build_dataset.py signalpha
-    python scripts/build_dataset.py all               # mendeley + kaggle + signalpha
-    python scripts/build_dataset.py summary           # count what is in dataset/
+python scripts/build_dataset.py dataset_name [--dry-run] [--letter <letter>]
 
 Add --dry-run to any build command to see what WOULD happen without copying anything.
 
-Raw datasets are only COPIED from, never modified.
 Output: dataset/<split>/<CLASS>/P<participant>_<CLASS>_<number>.jpg
-        docs/manifests/manifest_<name>.csv   (new name -> original path; commit this)
-To rebuild from scratch, delete dataset/ first.
+        docs/manifests/manifest_<name>.csv 
 """
 import argparse
 import csv
