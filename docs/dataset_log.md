@@ -1,17 +1,17 @@
 # Dataset Log
 
-This document tracks the datasets used in the project, their citations, and how their images are assigned to the training, validation and test sets.
+This document tracks the datasets used in the project, their citations, and how their images are assigned to the training, validation, and test sets.
 
-For this project, I will focus on 24 ASL alphabet letters and a `NO_SIGN` class. I will exclude numbers, as well as the letters J and Z, since they require movement to be properly recognized.
+The project focuses on 24 ASL alphabet letters and a `NO_SIGN` class, making a total of 25 classes. Numbers, as well as the letters J and Z, are excluded since they require movement to be properly recognized.
 
-I want this model to work with different people and backgrounds, not just with my own hand and background. That's why I decided to combine multiple datasets and add my own images to increase diversity.
+The goal is to develop a model that generalizes across different signers, backgrounds, and recording conditions, rather than relying only on one person's hand and background. To increase diversity, multiple datasets are combined with custom webcam recordings.
 
 
 ## 1. Kaggle ASL Alphabet (grassknoted)
 
 - **Date Added:** 2026-11-01
 - **Link:** [Kaggle - grassknoted/asl-alphabet](https://www.kaggle.com/datasets/grassknoted/asl-alphabet)
-- **Citation:** Akash Nagaraj (2018). *ASL Alphabet*. Kaggle. DOI: 10.34740/KAGGLE/DSV/29550
+- **Citation:** Akash Nagaraj (2018). *ASL Alphabet*. Kaggle. DOI: [10.34740/KAGGLE/DSV/29550](https://doi.org/10.34740/kaggle/dsv/29550)
 - **Participant ID:** P11 (assigned ID).
 - **Assignment:** Training only.
 - **Raw structure:** 3,000 images per letter (`A1.jpg` ... `A3000.jpg`). Background and lighting change roughly every 1,000 images, so each letter looks like 3 recording sessions of 1,000 images.
@@ -22,20 +22,19 @@ I want this model to work with different people and backgrounds, not just with m
 ## 2. Mendeley ASL-HG (Raw)
 
 - **Date Added:** 2026-11-03
-- **Link:** [Mendeley Data - ASL-HG](https://data.mendeley.com/datasets/48dg9vhmyk/2)
+- **Link:** [Mendeley Data - ASL-HG](https://data.mendeley.com/datasets/j4y5w2c8w9/1)
 - **Data article:** [Data in Brief](https://www.sciencedirect.com/science/article/pii/S2352340926000454) (provides further details about the dataset collection and preprocessing methodology).
-- **Citation:** Ahmed Sowrow, Ab. Rahim; Iftekhar, Md Iftekhar Alam Sarker; Prova, Sadia Islam; Huq, Mohammad Rezwanul (2024). "Images of American Sign Language (ASL) Alphabet Gestures". Mendeley Data, V2. DOI: 10.17632/48dg9vhmyk.2
+- **Citation:** Pranto, Md. Famidul Islam ; Islam, Md. Rifatul; Akbor, Md. Ali; Ghosh, Nabonita; Alam, Md. Rahatun; Chaki, Sudipto; Islam, Md Masudul (2025), “ASL-HG: American Sign Language Hand Gesture Image Dataset”, Mendeley Data, V1, doi: 10.17632/j4y5w2c8w9.1
 - **Participant IDs:** P1–P10.
 - **Raw structure:** one folder per letter (26 folders), 1,000 images per letter, with filenames such as `P10_A_901.jpg`. Each participant contributed 100 images per letter.
 - **Assignment:**
   - Training: P1–P5 and P8.
-  - Validation: P9 and P10.
+  - Validation(unseen signers): P9 and P10.
   - Test (unseen signers): P6 and P7.
 - **Size Used:** all 100 images per letter per participant (24 classes).
   - Training: 600 per letter (6 participants).
   - Validation: 200 per letter (2 participants).
   - Test: 200 per letter (2 participants).
-
 
 ## 3. SignAlphaSet
 
@@ -45,80 +44,97 @@ I want this model to work with different people and backgrounds, not just with m
 - **Participant ID:** P12 (assigned ID for a group of signers who are mixed together and not labelled. Seperating them cannot be done reliably).
 - **Assignment:** Training only (since signers cannot be separated, it is never used for validation or test, to avoid data leakage).
 - **Raw structure:** one folder per letter (26 folders), 1,000 images per letter, filenames such as `A_0.jpg`.
-- **Size Used:** 100 images per letter (24 classes), random sample with a fixed seed (42). M and N have 200 each, to replace the excluded Kaggle M and N. Its signs are the clearest and most accurate of all the sources.
+- **Size Used:** 100 images per letter (24 classes), random sample with a fixed seed. M and N have 200 each, to replace the excluded Kaggle M and N. Its signs are the clearest and most accurate of all the sources.
 
 ## 4. My Data (Custom Webcam Recordings)
 
-- **Date Added:** 10-11 Nov 2026.
+- **Date Added:** 2026-11-10 to 2026-11-11
 - **Link:** Private
 - **Citation:** Hadji, Louisa (2026). *Custom ASL Webcam Recordings*.
 - **Participant ID:** P13
-- **Training sessions (P13):** `bright-grey` session (one condition: bright light, grey background), 50 images per class for the 24 letters + `NO_SIGN`. Hand position and distance from the webcam are varied. Photos are full webcam frames, saved un-mirrored.
-- **Extra `NO_SIGN` (training):** `closet` (41 images) and `pink` (19 images). Blurry images were removed by hand, so these counts are below 50.
-- **`NO_SIGN` validation:** `bib` session ([n] images), recorded in a different spot from the training sessions and logged as `P13-val`.
+- **Training sessions (P13):** `session01` 50 images per letter. Hand position and distance from the webcam are varied. Photos are full webcam frames, saved un-mirrored.
+- **Extra `NO_SIGN` (training):** `session02` (41 images) and `session03` (19 images). Blurry images were removed by hand, that's why the counts are below 50.
+- **`NO_SIGN` validation:** `session04` (50), recorded in a different spot from the training sessions and logged as `P13-val`.
+- **`NO_SIGN` test:** `session05` (43), recorded in a different spot from the training and validations sessions and logged as `P13-test`.
 
+## 5. Dataset Experiment: ASLYset (Excluded)
 
-## Split Plan (per letter, 24 letters)
+**Link:** [ASLYset dataset](https://data.mendeley.com/datasets/xs6mvhx6rh/1)
+**Citation:** Rivera, Miguel (2019), “ASLYset”, Mendeley Data, V1, doi: 10.17632/xs6mvhx6rh.1
 
-| Split | Source | Participant IDs | Per letter |
-|---|---|---|---|
-| **Train** | Mendeley ASL-HG | P1–P5, P8 | 600 |
-| | Kaggle | P11 | 100 (0 for M and N) |
-| | SignAlphaSet | P12 | 100 (200 for M and N) |
-| | My webcam | P13 | 200 |
-| | | **Train total** | **1,000** |
-| **Validation** | Mendeley ASL-HG | P9, P10 | **200** |
-| **Test: unseen signers** | Mendeley ASL-HG | P6, P7 | **200** |
-| **Test: unseen conditions** | My webcam holdout | P13-holdout | **25–50** |
+After the first evaluation revealed a large performance gap between the two test signers (P7: 98.8% vs P6: 78.4%), I experimented with adding ASLYset to the training data to increase dataset diversity.
 
-- **Validation** is used for decisions (learning rate, epochs, how many layers to fine-tune, augmentation). It may be used repeatedly.
-- **Test** sets are used once, at the end, to report final results. Results are reported separately per test set (and per signer for P6 and P7), never only as one combined number.
-- After the settings are final, the model may be retrained on train + validation together.
+The retrained model reported a higher overall test accuracy (95.9% vs 88.58%), but the two numbers are not comparable, because the test set was different in the two runs. On the images both runs share, the new model was not better: it was slightly worse on P7, and clearly worse on letter P and on `NO_SIGN`.
 
-### `NO_SIGN`
+I decided to keep the first version. No images from this dataset are used in the final model.
 
-- **Train:** 100 from Kaggle (`nothing`) + 200 of my own.
-- **Validation / test:** to be recorded by me in a spot or room not used for training (about 50 for validation; the holdout session also includes `NO_SIGN`).
+**Lesson learned:** Never change the test set between two runs I want to compare. Compare on the same images, or re-run the old model on the new test set.
 
----
+## Dataset Split Summary
+The dataset contained **30,253 images** in total across 25 classes (24 ASL letters and NO_SIGN), before preprocessing and hand cropping.
 
-## Unified Dataset
+**Training set**
 
-All selected datasets are combined into one unified dataset (`dataset/train`, `dataset/val`, `dataset/test`, one folder per class) and loaded in `data_loader.py`. Original raw datasets are never modified.
+| Dataset | Participant IDs | Images per letter |
+|---|---|---:|
+| Mendeley ASL-HG | P1–P5, P8 | 600 |
+| Kaggle ASL Alphabet | P11 | 100 (0 for M and N) |
+| SignAlphaSet | P12 | 100 (200 for M and N) |
+| Custom webcam recordings | P13 | 50 |
+| **Total** | | **850** |
 
-### Naming Convention
+**Validation set**
+
+| Dataset | Participant IDs | Images per letter |
+|---|---|---:|
+| Mendeley ASL-HG | P9, P10 | 200 |
+
+**Test set**
+
+| Dataset | Participant IDs | Images per letter |
+|---|---|---:|
+| Mendeley ASL-HG | P6, P7 | 200 |
+
+**Additional `NO_SIGN` images:**
+
+| Split | Source | Number of images |
+|---|---|---:|
+| Training | Kaggle + Custom webcam | 160 |
+| Validation | Custom webcam | 50 |
+| Test | Custom webcam | 43 |
+
+- **Validation** is used for decisions (learning rate, epochs, how many layers to fine-tune, augmentation).
+- **Test** sets are used once, at the end, to report final results.
+
+## Unified Dataset Preprocessing
+
+The preprocessing pipeline consists of **two stages**. First, all selected images are combined into `dataset/`. Then, hand cropping is applied to produce the final processed dataset used for training and evaluation `data/`. The original raw datasets are never modified.
+
+### Stage 1: Dataset Construction (`dataset/`)
+
+All selected images are copied into `dataset/train`, `dataset/val`, `dataset/test`, one folder per class.
+
+Images are renamed using a consistent naming convention:
 
 `PARTICIPANT_CLASS_IMAGE_NUMBER`
 
-- The image number **restarts at 1 for each participant and each class**. Example: `P1_A_1` to `P1_A_100`, `P8_A_1` to `P8_A_100`, `P11_A_1` to `P11_A_100`, `P13_A_1` to `P13_A_200`.
-- The combination of participant, class and number is unique, so no global number blocks are reserved.
+- The image number **restarts at 1 for each participant and each class**. Example: `P1_A_1` to `P1_A_100`, `P8_A_1` to `P8_A_100`...
 - The `NO_SIGN` class uses the same pattern, for example `P11_NO_SIGN_1`.
 - A name never changes after the split.
-- Participant IDs remain unique across the unified dataset. For datasets without verified signer identities (P11, P12), the IDs are used for organisation only and should not be read as confirmed individual signers.
+- Participant IDs remain unique across the unified dataset and are used for organisation only.
 - Every dataset-building script writes a `manifest` CSV with `new_name, original_path, dataset, split`, so any image can be traced back to its source.
-- Sampling is reproducible: fixed seed (42) for random sampling, evenly spaced selection for Kaggle.
 
+### Stage 2: Hand Cropping (`dataset/` → `data/`)
 
-## Preprocessing Plan
+`dataset/` is processed using a MediaPipe-based hand-cropping function. It detects the hand, extracts its bounding box with an additional margin, makes the crop square, and resizes it to the required input dimensions.
 
-Preprocessing is done in two stages, so the sampling and the cropping can be changed independently:
+The processed images are saved in `data/`, preserving the original directory structure, class labels, and filenames. This is the final dataset used by `data_loader.py` for training, validation, and testing.
 
-1. **Stage 1: select, rename and split.** Raw images are copied into `dataset/train|val|test/<CLASS>/` using the naming convention above. No resizing or cropping.
-2. **Stage 2: hand crop.** A single MediaPipe-based crop function (hand box + margin, made square) is run on every image and written to a separate folder, keeping the same structure and filenames.
-
-Rules:
-- The **same crop function** is used for all datasets and later in the live webcam pipeline, so training crops match inference crops. This follows the approach of the Mendeley ASL-HG authors (MediaPipe hand detection and cropping to remove irrelevant background), but applied consistently to every source.
-- Images where MediaPipe finds no hand are dropped from training and counted. For test sets, the detection rate is reported separately.
+#### Processing rules:
+- The **same crop function** is used for all datasets and later in the live webcam pipeline, so training crops match inference crops. This approach follows the hand detection and cropping methodology of the Mendeley ASL-HG authors.
 - Augmentation is applied only to training data.
-
-
-## Open Decisions
-
-- Final definition of `NO_SIGN`: "no hand present" (can be handled by MediaPipe finding no hand) versus "hand present but not signing a letter" (resting hand, transitions). This affects what to record and whether Kaggle's `nothing` folder is suitable. A separate `UNKNOWN` class is still being considered.
-- Crop margin around the hand (try about 20–30% and check visually).
-
+- Images where no hand is detected are excluded, except for `NO_SIGN` . Processing outcomes and hand detection statistics are recorded in `docs/crop_report.csv`.
 
 ## Notes
-
 - **Dataset diversity:** The datasets contain images with different resolutions, backgrounds, hand appearances, and recording conditions. Combining them gives the model exposure to more varied examples.
 - **No random image-level splits inside a source:** frames from the same signer or session are near-duplicates, so splitting them randomly between train and validation or test would leak information. Splits are always by participant or by recording session.
