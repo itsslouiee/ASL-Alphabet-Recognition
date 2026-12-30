@@ -13,12 +13,12 @@ The project also explores model performance through evaluation and adversarial a
 
 ## Results
 
-The model achieved **91.24% validation** and **88.58% test** accuracy.
+The model achieved **91.24% validation** and **88.7% test** accuracy.
 
 | Evaluation | Participants | Accuracy |
 |---|---|---:|
 | Validation (unseen signers) | P9, P10 | 91.24% |
-| Test (unseen signers) | P6, P7 | **88.58%** |
+| Test (unseen signers) | P6, P7 | **88.7%** |
 
 **Test participants:** P6 was a particularly challenging unseen signer due to the variation in hand angles. I deliberately kept this participant in the test set to assess how the model would perform under more challenging conditions, rather than limiting the evaluation to easier examples.
 
